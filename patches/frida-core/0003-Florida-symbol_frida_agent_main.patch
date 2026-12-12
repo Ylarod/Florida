@@ -1,7 +1,7 @@
-From e108bdb7be0e5756a613fbe1162f07a8623da327 Mon Sep 17 00:00:00 2001
+From 8602e6cf454e934884c59f85f7dbc9d0afd6fff1 Mon Sep 17 00:00:00 2001
 From: Ylarod <me@ylarod.cn>
 Date: Tue, 18 Jul 2023 16:02:50 +0800
-Subject: [PATCH 3/9] Florida: symbol_frida_agent_main
+Subject: [PATCH] Florida: symbol_frida_agent_main
 
 ---
  src/agent-container.vala              |  2 +-
@@ -17,10 +17,10 @@ Subject: [PATCH 3/9] Florida: symbol_frida_agent_main
  create mode 100644 src/anti-anti-frida.py
 
 diff --git a/src/agent-container.vala b/src/agent-container.vala
-index 73e0c017..a3db1112 100644
+index 222a10f..37e66cc 100644
 --- a/src/agent-container.vala
 +++ b/src/agent-container.vala
-@@ -28,7 +28,7 @@ namespace Frida {
+@@ -113,7 +113,7 @@ namespace Frida {
  			}
  
  			void * main_func_symbol;
@@ -31,7 +31,7 @@ index 73e0c017..a3db1112 100644
  
 diff --git a/src/anti-anti-frida.py b/src/anti-anti-frida.py
 new file mode 100644
-index 00000000..a203189f
+index 0000000..a203189
 --- /dev/null
 +++ b/src/anti-anti-frida.py
 @@ -0,0 +1,27 @@
@@ -64,10 +64,10 @@ index 00000000..a203189f
 +    binary.write(input_file)
 \ No newline at end of file
 diff --git a/src/darwin/darwin-host-session.vala b/src/darwin/darwin-host-session.vala
-index ab9b2900..4369922d 100644
+index 8c3b72d..3a06ef9 100644
 --- a/src/darwin/darwin-host-session.vala
 +++ b/src/darwin/darwin-host-session.vala
-@@ -381,7 +381,7 @@ namespace Frida {
+@@ -315,7 +315,7 @@ namespace Frida {
  		private async uint inject_agent (uint pid, string agent_parameters, Cancellable? cancellable) throws Error, IOError {
  			uint id;
  
@@ -77,10 +77,10 @@ index ab9b2900..4369922d 100644
  			id = yield fruitjector.inject_library_resource (pid, agent, entrypoint, agent_parameters, cancellable);
  #else
 diff --git a/src/freebsd/freebsd-host-session.vala b/src/freebsd/freebsd-host-session.vala
-index a2204a4e..eac16116 100644
+index f5f5d0b..4ce5656 100644
 --- a/src/freebsd/freebsd-host-session.vala
 +++ b/src/freebsd/freebsd-host-session.vala
-@@ -197,7 +197,7 @@ namespace Frida {
+@@ -140,7 +140,7 @@ namespace Frida {
  
  			var stream_request = Pipe.open (t.local_address, cancellable);
  
@@ -90,10 +90,10 @@ index a2204a4e..eac16116 100644
  			injectee_by_pid[pid] = id;
  
 diff --git a/src/linux/linux-host-session.vala b/src/linux/linux-host-session.vala
-index 64245792..086d0b96 100644
+index 95dc0bb..1c52bef 100644
 --- a/src/linux/linux-host-session.vala
 +++ b/src/linux/linux-host-session.vala
-@@ -427,7 +427,7 @@ namespace Frida {
+@@ -402,7 +402,7 @@ namespace Frida {
  		protected override async Future<IOStream> perform_attach_to (uint pid, HashTable<string, Variant> options,
  				Cancellable? cancellable, out Object? transport) throws Error, IOError {
  			uint id;
@@ -103,10 +103,10 @@ index 64245792..086d0b96 100644
  			AgentFeatures features = CONTROL_CHANNEL;
  			var linjector = (Linjector) injector;
 diff --git a/src/qnx/qnx-host-session.vala b/src/qnx/qnx-host-session.vala
-index 69f2995f..a4e59ab2 100644
+index 862c99f..8f63cb0 100644
 --- a/src/qnx/qnx-host-session.vala
 +++ b/src/qnx/qnx-host-session.vala
-@@ -182,7 +182,7 @@ namespace Frida {
+@@ -113,7 +113,7 @@ namespace Frida {
  
  			var stream_request = Pipe.open (t.local_address, cancellable);
  
@@ -116,23 +116,23 @@ index 69f2995f..a4e59ab2 100644
  			injectee_by_pid[pid] = id;
  
 diff --git a/src/windows/windows-host-session.vala b/src/windows/windows-host-session.vala
-index 67f1f3ef..518cd256 100644
+index 84f0502..055db79 100644
 --- a/src/windows/windows-host-session.vala
 +++ b/src/windows/windows-host-session.vala
-@@ -274,7 +274,7 @@ namespace Frida {
- 			var stream_request = Pipe.open (t.local_address, cancellable);
+@@ -247,7 +247,7 @@ namespace Frida {
  
  			var winjector = injector as Winjector;
+ #if HAVE_EMBEDDED_ASSETS
 -			var id = yield winjector.inject_library_resource (pid, agent, "frida_agent_main",
 +			var id = yield winjector.inject_library_resource (pid, agent, "main",
  				make_agent_parameters (pid, t.remote_address, options), cancellable);
- 			injectee_by_pid[pid] = id;
- 
+ #else
+ 			var id = yield winjector.inject_library_file_with_template (pid,
 diff --git a/tests/test-agent.vala b/tests/test-agent.vala
-index d28e67fd..bbdc29b3 100644
+index 64cdad1..0ac8f18 100644
 --- a/tests/test-agent.vala
 +++ b/tests/test-agent.vala
-@@ -452,7 +452,7 @@ Interceptor.attach(Module.getExportByName('libsystem_kernel.dylib', 'open'), ()
+@@ -454,7 +454,7 @@ Interceptor.attach(Process.getModuleByName('libsystem_kernel.dylib').getExportBy
  			}
  
  			void * main_func_symbol;
@@ -142,10 +142,10 @@ index d28e67fd..bbdc29b3 100644
  			main_impl = (AgentMainFunc) main_func_symbol;
  
 diff --git a/tests/test-injector.vala b/tests/test-injector.vala
-index 03c219e6..a7720c3d 100644
+index a6fced5..64c1a54 100644
 --- a/tests/test-injector.vala
 +++ b/tests/test-injector.vala
-@@ -258,7 +258,7 @@ namespace Frida.InjectorTest {
+@@ -309,7 +309,7 @@ namespace Frida.InjectorTest {
  				var path = Frida.Test.Labrats.path_to_library (name, arch);
  				assert_true (FileUtils.test (path, FileTest.EXISTS));
  
@@ -155,5 +155,5 @@ index 03c219e6..a7720c3d 100644
  				printerr ("\nFAIL: %s\n\n", e.message);
  				assert_not_reached ();
 -- 
-2.42.0
+2.55.0
 
